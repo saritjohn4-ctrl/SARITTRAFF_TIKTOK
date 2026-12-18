@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VideoHub - Share Your Videos</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#0b0d12;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  background:#121620;
+  padding:18px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  border-bottom:1px solid #252b37;
+  flex-wrap:wrap;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:bold;
+  color:#a5f36b;
+}
+
+.search{
+  display:flex;
+  flex:1;
+  max-width:450px;
+}
+
+.search input{
+  width:100%;
+  padding:12px;
+  border:0;
+  background:#252b37;
+  color:white;
+  border-radius:7px 0 0 7px;
+  outline:none;
+}
+
+button{
+  cursor:pointer;
+  border:0;
+  padding:11px 17px;
+  border-radius:6px;
+  font-weight:bold;
+}
+
+.primary{
+  background:#a5f36b;
+  color:#111;
+}
+
+.secondary{
+  background:#252b37;
+  color:white;
+  margin-right:5px;
+}
+
+.hero{
+  padding:65px 6%;
+  background:linear-gradient(120deg,#19251c,#101522);
+}
+
+.hero h1{
+  font-size:45px;
+  margin-bottom:15px;
+}
+
+.hero h1 span{color:#a5f36b}
+
+.hero p{
+  color:#aab2c0;
+  margin-bottom:25px;
+  line-height:1.6;
+}
+
+.container{
+  padding:35px 5%;
+}
+
+.section-title{
+  margin-bottom:25px;
+  font-size:25px;
+}
+
+.videos{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:22px;
+}
+
+.video-card{
+  background:#151a25;
+  border-radius:10px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.video-card:hover{
+  transform:translateY(-4px);
+}
+
+.thumbnail{
+  height:165px;
+  background:linear-gradient(135deg,#253d2b,#202c42);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:45px;
+  color:#a5f36b;
+}
+
+.video-info{padding:15px}
+
+.video-info h3{
+  margin-bottom:8px;
+  font-size:16px;
+}
+
+.video-info p{
+  color:#929bad;
+  font-size:13px;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000c;
+  z-index:10;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+}
+
+.modal-content{
+  background:#171d29;
+  width:100%;
+  max-width:450px;
+  padding:25px;
+  border-radius:12px;
+  max-height:90vh;
+  overflow:auto;
+}
+
+.modal-content h2{margin-bottom:20px}
+
+.close{
+  float:right;
+  background:none;
+  color:white;
+  font-size:22px;
+  padding:0;
+}
+
+.modal input,.modal textarea{
+  width:100%;
+  padding:13px;
+  margin:9px 0 15px;
+  background:#252d3c;
+  color:white;
+  border:1px solid #384253;
+  border-radius:6px;
+}
+
+.modal label{
+  font-size:13px;
+  color:#c3cad5;
+}
+
+.modal-content button[type=submit]{
+  width:100%;
+  margin-top:10px;
+}
+
+#player{
+  width:100%;
+  max-height:65vh;
+  background:#000;
+}
+
+#uploadStatus{
+  color:#a5f36b;
+  font-size:13px;
+  margin-top:12px;
+}
+
+footer{
+  border-top:1px solid #252b37;
+  text-align:center;
+  padding:25px;
+  color:#8993a5;
+  font-size:13px;
+}
+
+@media(max-width:600px){
+  .hero h1{font-size:34px}
+  header{gap:12px}
+  .search{order:3;max-width:100%;flex-basis:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">▶ VideoHub</div>
+
+  <div class="search">
+    <input id="searchInput" placeholder="Search videos...">
+    <button class="primary" onclick="searchVideos()">Search</button>
+  </div>
+
+  <div id="accountButtons">
+    <button class="secondary" onclick="openModal('loginModal')">Login</button>
+    <button class="primary" onclick="openModal('registerModal')">Register</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Watch. Upload. <span>Share.</span></h1>
+  <p>A community where everyone can share their videos.<br>
+  Upload your content and let the world watch.</p>
+
+  <button class="primary" onclick="openUpload()">＋ Upload Video</button>
+</section>
+
+<main class="container">
+
+  <h2 class="section-title">Latest Videos</h2>
+
+  <div class="videos" id="videoGrid">
+    <p style="color:#8993a5">Loading videos...</p>
+  </div>
+
+</main>
+
+<footer>
+  VideoHub © 2026 | Share responsibly.
+</footer>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModals()">×</button>
+    <h2>Login</h2>
+
+    <form id="loginForm">
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Password</label>
+      <input type="password" name="password" required>
+
+      <button class="primary" type="submit">Login</button>
+    </form>
+    <p id="loginStatus"></p>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="modal" id="registerModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModals()">×</button>
+    <h2>Create Account</h2>
+
+    <form id="registerForm">
+      <label>Username</label>
+      <input name="username" required minlength="3">
+
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Password</label>
+      <input type="password" name="password" required minlength="10">
+
+      <button class="primary" type="submit">Register</button>
+    </form>
+    <p id="registerStatus"></p>
+  </div>
+</div>
+
+<!-- UPLOAD -->
+<div class="modal" id="uploadModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModals()">×</button>
+    <h2>Upload Video</h2>
+
+    <form id="uploadForm">
+      <label>Video title</label>
+      <input name="title" required maxlength="100">
+
+      <label>Description</label>
+      <textarea name="description" rows="4"></textarea>
+
+      <label>Select video</label>
+      <input type="file" name="video" accept="video/*" required>
+
+      <button class="primary" type="submit">Upload and Publish</button>
+    </form>
+
+    <p id="uploadStatus"></p>
+  </div>
+</div>
+
+<!-- VIDEO PLAYER -->
+<div class="modal" id="playerModal">
+  <div class="modal-content" style="max-width:850px">
+    <button class="close" onclick="closeModals()">×</button>
+    <video id="player" controls></video>
+    <h2 id="playerTitle" style="margin-top:15px"></h2>
+    <p id="playerDescription"></p>
+  </div>
+</div>
+
+<script>
+const API = "/api";
+
+function openModal(id){
+  document.getElementById(id).style.display="flex";
+}
+
+function closeModals(){
+  document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+  document.getElementById("player").pause();
+}
+
+async function api(path,options={}){
+  const response=await fetch(API+path,{
+    credentials:"same-origin",
+    ...options,
+    headers:{
+      ...(options.body?{"Content-Type":"application/json"}:{}),
+      ...options.headers
+    }
+  });
+
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"Request failed");
+  return data;
+}
+
+async function checkUser(){
+  try{
+    const data=await api("/me");
+    if(data.user){
+      document.getElementById("accountButtons").innerHTML=
+        `<span style="color:#a5f36b;margin-right:10px">
+        @${escapeHTML(data.user.username)}</span>
+        <button class="secondary" onclick="logout()">Logout</button>`;
+    }
+  }catch(e){}
+}
+
+async function logout(){
+  await api("/logout",{method:"POST"});
+  location.reload();
+}
+
+document.getElementById("registerForm").onsubmit=async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.target));
+
+  try{
+    await api("/register",{
+      method:"POST",
+      body:JSON.stringify(data)
+    });
+    alert("Account created!");
+    location.reload();
+  }catch(err){
+    document.getElementById("registerStatus").textContent=err.message;
+  }
+};
+
+document.getElementById("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(e.target));
+
+  try{
+    await api("/login",{
+      method:"POST",
+      body:JSON.stringify(data)
+    });
+    location.reload();
+  }catch(err){
+    document.getElementById("loginStatus").textContent=err.message;
+  }
+};
+
+function openUpload(){
+  api("/me").then(data=>{
+    if(!data.user){
+      openModal("loginModal");
+      return;
+    }
+    openModal("uploadModal");
+  }).catch(()=>openModal("loginModal"));
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadVideos(query=""){
+  const grid=document.getElementById("videoGrid");
+
+  try{
+    const data=await api("/videos?q="+encodeURIComponent(query));
+
+    if(!data.videos.length){
+      grid.innerHTML="<p>No videos available yet. Upload the first one!</p>";
+      return;
+    }
+
+    grid.innerHTML=data.videos.map(v=>`
+      <div class="video-card" onclick="playVideo('${v.id}')">
+        <div class="thumbnail">▶</div>
+        <div class="video-info">
+          <h3>${escapeHTML(v.title)}</h3>
+          <p>@${escapeHTML(v.username)} · ${Number(v.views).toLocaleString()} views</p>
+        </div>
+      </div>
+    `).join("");
+
+  }catch(err){
+    grid.innerHTML="<p>Could not load videos. Check your server connection.</p>";
+  }
+}
+
+function searchVideos(){
+  loadVideos(document.getElementById("searchInput").value);
+}
+
+async function playVideo(id){
+  try{
+    const data=await api("/video/"+id);
+    document.getElementById("player").src=data.playbackUrl;
+    document.getElementById("playerTitle").textContent=data.video.title;
+    document.getElementById("playerDescription").textContent=data.video.description;
+    openModal("playerModal");
+  }catch(err){
+    alert(err.message);
+  }
+}
+
+document.getElementById("uploadForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const form=e.target;
+  const file=form.video.files[0];
+  const status=document.getElementById("uploadStatus");
+
+  if(!file) return;
+
+  if(file.size>5*1024**3){
+    status.textContent="Maximum file size is 5 GB.";
+    return;
+  }
+
+  try{
+    status.textContent="Preparing upload...";
+
+    const ticket=await api("/upload-url",{
+      method:"POST",
+      body:JSON.stringify({
+        title:form.title.value,
+        description:form.description.value,
+        contentType:file.type||"video/mp4",
+        size:file.size
+      })
+    });
+
+    status.textContent="Uploading video...";
+
+    const xhr=new XMLHttpRequest();
+    xhr.open("PUT",ticket.uploadUrl);
+    xhr.setRequestHeader("Content-Type",file.type||"video/mp4");
+
+    xhr.upload.onprogress=e=>{
+      if(e.lengthComputable){
+        status.textContent="Uploading: "+
+          Math.round(e.loaded/e.total*100)+"%";
+      }
+    };
+
+    xhr.onload=async()=>{
+      if(xhr.status<200||xhr.status>=300){
+        status.textContent="Storage upload failed.";
+        return;
+      }
+
+      try{
+        await api("/complete-upload",{
+          method:"POST",
+          body:JSON.stringify({videoId:ticket.videoId})
+        });
+
+        status.textContent="Video published!";
+        form.reset();
+        loadVideos();
+      }catch(err){
+        status.textContent=err.message;
+      }
+    };
+
+    xhr.onerror=()=>{
+      status.textContent="Upload connection failed.";
+    };
+
+    xhr.send(file);
+
+  }catch(err){
+    status.textContent=err.message;
+  }
+};
+
+checkUser();
+loadVideos();
+</script>
+
+</body>
+</html>
