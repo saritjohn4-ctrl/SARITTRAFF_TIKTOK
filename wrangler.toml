@@ -1,0 +1,9 @@
+
+name = "sarittraff-tiktok"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sarittraff_tiktok_db"
+database_id = "d135b87e-4140-4cd0-944a-d12c25b31d5c"
